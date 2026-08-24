@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="kk" class="h-full bg-slate-900">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart_Ustaz - Мобильді Қосымша</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .app-shadow {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+        .reading-word {
+            display: inline-block;
+            padding: 2px 5px;
+            margin: 2px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .reading-word.read-ok {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="h-full font-sans antialiased bg-slate-950 text-slate-800 dark:text-slate-100 flex justify-center items-center p-0 md:p-4">
+
+    <div class="w-full max-w-md h-full md:h-[844px] bg-slate-100 dark:bg-slate-900 md:rounded-[40px] border-0 md:border-[8px] border-slate-800 relative overflow-hidden flex flex-col app-shadow">
+        
+        <!-- Top Mobile Status Bar -->
+        <div class="bg-slate-900 text-white px-6 pt-3 pb-2 flex justify-between items-center text-xs select-none z-30">
+            <span id="current-time">09:41</span>
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-signal"></i>
+                <i class="fa-solid fa-battery-full text-emerald-400"></i>
+            </div>
+        </div>
+
+        <!-- App Header -->
+        <header class="bg-brand-600 dark:bg-slate-800 text-white px-4 py-3 flex justify-between items-center z-20 shadow-md">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center font-bold text-lg text-white" id="header-avatar">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base leading-tight tracking-tight" id="header-user-name">Smart_Ustaz</h1>
+                    <p class="text-[11px] text-brand-100 dark:text-slate-300" id="header-user-role">Ұстаздарға арналған ақылды көмекші</p>
+                </div>
+            </div>
+
+            <!-- Header Quick Controls -->
+            <div class="flex items-center space-x-2">
+                <!-- Admin Badge / Logout -->
+                <button id="logout-btn" onclick="window.logoutUser()" class="hidden bg-rose-500/80 hover:bg-rose-600 text-white text-xs px-2 py-1.5 rounded-lg flex items-center space-x-1 transition shadow" title="Шығу">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+
+                <!-- Language Switcher Dropdown -->
+                <div class="relative">
+                    <button id="lang-btn" onclick="window.toggleLangDropdown()" class="bg-white/20 hover:bg-white/30 text-white text-xs px-2.5 py-1.5 rounded-lg flex items-center space-x-1 transition">
+                        <i class="fa-solid fa-globe text-xs"></i>
+                        <span id="current-lang-label" class="font-semibold">ҚАЗ</span>
+                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </button>
+                    <!-- Language Selection Menu -->
+                    <div id="lang-dropdown" class="hidden absolute right-0 mt-2 w-32 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 py-1 text-slate-800 dark:text-slate-200 text-xs z-50">
+                        <button onclick="window.setLanguage('kk')" class="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-between">
+                            <span>🇰🇿 Қазақша</span>
+                            <i id="check-kk" class="fa-solid fa-check text-brand-500"></i>
+                        </button>
+                        <button onclick="window.setLanguage('ru')" class="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-between">
+                            <span>🇷🇺 Русский</span>
+                            <i id="check-ru" class="fa-solid fa-check text-brand-500 hidden"></i>
+                        </button>
+                        <button onclick="window.setLanguage('en')" class="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-between">
+                            <span>🇬🇧 English</span>
+                            <i id="check-en" class="fa-solid fa-check text-brand-500 hidden"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Install App / Download / File Export Button -->
+                <button onclick="window.openInstallModal()" class="bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs p-2 rounded-lg font-bold flex items-center justify-center transition shadow" title="Қосымшаны жүктеу / Экспорттау">
+                    <i class="fa-solid fa-download"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4 pb-20">
+
+            <!-- TAB: ADMIN CONTROL PANEL -->
+            <section id="tab-admin" class="hidden space-y-4">
+                <div class="bg-slate-800 text-white p-4 rounded-2xl shadow-lg border border-slate-700 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-user-shield text-amber-400 text-lg"></i>
+                            <h2 class="font-bold text-sm">Администратор панелі</h2>
+                        </div>
+                        <span class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-400/40">ADMIN ACCESS</span>
+                    </div>
+                    <p class="text-xs text-slate-300">Мұғалімдерді тіркеу өтінімдерін бақылап, қолданбаға кіруіне рұқсат беріңіз.</p>
+                </div>
+
+                <!-- Teachers Approval List -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+                    <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-2">
+                        <h3 class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-id-card text-brand-500"></i>
+                            Тіркелген мұғалімдер тізімі
+                        </h3>
+                        <span id="pending-count-badge" class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">0 мұғалім</span>
+                    </div>
+
+                    <div id="admin-teachers-list" class="space-y-2.5">
+                        <!-- Dynamic render -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 1: HOME DASHBOARD -->
+            <section id="tab-home" class="space-y-4">
+                <!-- Welcome Banner -->
+                <div class="bg-gradient-to-r from-brand-600 to-indigo-600 rounded-2xl p-4 text-white shadow-lg relative overflow-hidden">
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="bg-white/20 text-xs px-2.5 py-0.5 rounded-full font-medium" id="today-date">Бүгін</span>
+                            <span class="bg-amber-400 text-slate-900 text-[10px] font-bold px-2 py-0.5 rounded-md">PREMIUM V2.0</span>
+                        </div>
+                        <p class="text-xs text-brand-100 mt-2">Бүгінгі сабақтарыңыз бен сабақ кестеңізді басқарыңыз.</p>
+                    </div>
+                    <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+                </div>
+
+                <!-- Quick Stats Grid -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg flex-shrink-0">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Сынып оқушылары</p>
+                            <div class="flex items-center space-x-1">
+                                <input type="number" id="students-count-input" value="28" min="1" max="100" onchange="window.showToast('Оқушы саны жаңартылды: ' + this.value + ' оқушы')" class="w-16 font-bold text-lg text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-700/60 rounded-lg px-1.5 py-0.5 outline-none focus:ring-2 focus:ring-brand-500 transition">
+                                <span class="text-xs text-slate-400 font-semibold">бала</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg flex-shrink-0">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Сабақ жүктемесі</p>
+                            <div class="flex items-center space-x-1">
+                                <input type="number" id="weekly-hours-input" value="24" min="1" max="60" onchange="window.showToast('Сағат саны жаңартылды: ' + this.value + ' сағат')" class="w-16 font-bold text-lg text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-700/60 rounded-lg px-1.5 py-0.5 outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                                <span class="text-xs text-slate-400 font-semibold">сағат</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1-WEEK LESSON SCHEDULE CARD -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+                    <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-2">
+                        <h3 class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <i class="fa-regular fa-calendar-days text-brand-500"></i>
+                            1 апталық сабақ кестесі
+                        </h3>
+                        <button onclick="window.openAddLessonModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 transition shadow">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Сабақ қосу</span>
+                        </button>
+                    </div>
+
+                    <!-- Days of Week Selector Tabs -->
+                    <div id="week-days-bar" class="flex justify-between gap-1 overflow-x-auto no-scrollbar pb-1">
+                        <button onclick="window.switchScheduleDay('mon')" id="day-mon" class="flex-1 py-1.5 px-1 text-center rounded-xl text-[10px] font-bold transition bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Дүй</button>
+                        <button onclick="window.switchScheduleDay('tue')" id="day-tue" class="flex-1 py-1.5 px-1 text-center rounded-xl text-[10px] font-bold transition bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Сей</button>
+                        <button onclick="window.switchScheduleDay('wed')" id="day-wed" class="flex-1 py-1.5 px-1 text-center rounded-xl text-[10px] font-bold transition bg-brand-600 text-white shadow">Сәр</button>
+                        <button onclick="window.switchScheduleDay('thu')" id="day-thu" class="flex-1 py-1.5 px-1 text-center rounded-xl text-[10px] font-bold transition bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Бей</button>
+                        <button onclick="window.switchScheduleDay('fri')" id="day-fri" class="flex-1 py-1.5 px-1 text-center rounded-xl text-[10px] font-bold transition bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Жұм</button>
+                        <button onclick="window.switchScheduleDay('sat')" id="day-sat" class="flex-1 py-1.5 px-1 text-center rounded-xl text-[10px] font-bold transition bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Сен</button>
+                    </div>
+
+                    <!-- Schedule Cards Container -->
+                    <div id="schedule-list-view" class="space-y-2 text-xs">
+                        <div id="schedule-list-container" class="space-y-2 text-xs">
+                            <!-- Dynamic schedule cards render here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: ДӘПТЕР ТЕКСЕРУ -->
+            <section id="tab-notebook" class="hidden space-y-4">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-base font-bold text-slate-800 dark:text-white">Дәптер тексеру</h2>
+                    <span class="bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300 text-[10px] font-bold px-2.5 py-1 rounded-lg">AI Сканнер</span>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+                    <p class="text-xs text-slate-600 dark:text-slate-300">Оқушы дәптерінің фотосын жүктеңіз, ИИ пән түріне сәйкес автоматикалық түрде талдау жасайды.</p>
+
+                    <!-- Subject / Work Type Selector -->
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Пән немесе Жұмыс түрі:</label>
+                        <select id="notebook-subject-select" class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl p-2.5 text-xs text-slate-800 dark:text-white font-semibold outline-none focus:ring-2 focus:ring-purple-500">
+                            <option value="dictation" selected>✍️ Диктант / Қазақ тілі (Орфография & Пунктуация)</option>
+                            <option value="math">📐 Математика / Есеп тексеру</option>
+                            <option value="essay">📝 Мазмұндама / Эссе</option>
+                            <option value="english">🇬🇧 Ағылшын тілі (Grammar & Spelling)</option>
+                        </select>
+                    </div>
+
+                    <!-- Student Name Input -->
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Оқушының аты-жөні мен сыныбы:</label>
+                        <input type="text" id="notebook-student-name" placeholder="Мысалы: Арман Ахметов (8 'А')" class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl p-2.5 text-xs text-slate-800 dark:text-white font-medium outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+
+                    <!-- Photo Dropzone -->
+                    <div id="upload-zone" onclick="document.getElementById('notebook-file-input').click()" class="border-2 border-dashed border-purple-300 dark:border-slate-600 rounded-2xl p-4 text-center cursor-pointer hover:bg-purple-50/50 dark:hover:bg-slate-700/50 transition relative overflow-hidden">
+                        <input type="file" id="notebook-file-input" accept="image/*" class="hidden" onchange="window.handleNotebookImageUpload(event)">
+                        
+                        <div id="upload-idle-state">
+                            <i class="fa-solid fa-camera text-3xl text-purple-500 mb-1"></i>
+                            <h3 class="text-xs font-bold text-slate-800 dark:text-white">Дәптер немесе Диктант фотосын жүктеу</h3>
+                            <p class="text-[10px] text-slate-400 mt-0.5">JPG, PNG немесе Камера арқылы</p>
+                        </div>
+
+                        <!-- Image Preview Container -->
+                        <div id="upload-preview-container" class="hidden space-y-2">
+                            <img id="notebook-preview-img" src="" class="max-h-40 mx-auto rounded-lg shadow border border-slate-200 dark:border-slate-600 object-cover">
+                            <span class="text-[10px] text-purple-600 dark:text-purple-400 font-semibold block">Сурет жүктелді! Талдау үшін төмендегі батырманы басыңыз.</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Trigger Button -->
+                    <button onclick="window.startNotebookAIScan()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2.5 rounded-xl text-xs transition shadow flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>ИИ арқылы автоматты тексеру</span>
+                    </button>
+
+                    <!-- Scanning Loading Spinner -->
+                    <div id="scan-loading" class="hidden p-4 bg-purple-50 dark:bg-purple-950/40 rounded-xl border border-purple-200 dark:border-purple-800 text-center space-y-2">
+                        <i class="fa-solid fa-spinner fa-spin text-purple-600 text-2xl"></i>
+                        <p class="text-xs font-bold text-purple-800 dark:text-purple-300">ИИ дәптердегі жазуды, ережелер мен қателерді талдап жатыр...</p>
+                    </div>
+
+                    <!-- Scan Results Simulation Card -->
+                    <div id="scan-result" class="hidden bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl border border-slate-200 dark:border-slate-600 space-y-3 text-xs">
+                        <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-600 pb-2">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block font-bold">Оқушы:</span>
+                                <span class="font-bold text-slate-800 dark:text-white" id="res-student-name">Арман Ахметов</span>
+                            </div>
+                            <span class="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 font-extrabold px-2.5 py-1 rounded-lg text-xs" id="res-score">Баға: 8/10 (4/5)</span>
+                        </div>
+
+                        <!-- Analysis breakdown -->
+                        <div class="space-y-2">
+                            <p class="text-[11px] font-bold text-slate-700 dark:text-slate-300">ИИ Тексеру нәтижесі мен сараптамасы:</p>
+                            
+                            <!-- Correct answers block -->
+                            <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-2.5 rounded-xl text-[11px]">
+                                <p class="text-emerald-700 dark:text-emerald-300 font-semibold flex items-start gap-1.5" id="res-correct-text">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5 flex-shrink-0"></i>
+                                    <span><b>Дұрысы:</b> Сөйлем құрылымы сақталған, бас әріптер мен абзацтар дұрыс қойылған.</span>
+                                </p>
+                            </div>
+
+                            <!-- Incorrect answers block -->
+                            <div class="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-2.5 rounded-xl text-[11px]">
+                                <p class="text-rose-700 dark:text-rose-300 font-semibold flex items-start gap-1.5" id="res-wrong-text">
+                                    <i class="fa-solid fa-circle-xmark text-rose-500 mt-0.5 flex-shrink-0"></i>
+                                    <span><b>Қатесі:</b> Орфографиялық қателер белгіленді.</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <button onclick="window.saveNotebookCheckHistory()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-2.5 rounded-xl text-xs transition shadow flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bookmark"></i>
+                            Нәтижені тарихқа сақтау
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Saved Checks History Block -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-purple-500"></i>
+                            Тексерілген жұмыстар тарихы
+                        </h3>
+                        <span id="history-badge" class="bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-[10px] font-bold px-2 py-0.5 rounded-full">0 жұмыс</span>
+                    </div>
+
+                    <div id="notebook-history-container" class="space-y-2">
+                        <!-- Dynamic History Cards render here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: МИНУТҚА ОҚЫТУ (TIMED READING) -->
+            <section id="tab-reading" class="hidden space-y-4">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-base font-bold text-slate-800 dark:text-white">Минутқа оқыту</h2>
+                    <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-1 rounded-lg">🎤 ИИ Дыбыс танығыш</span>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+                    <!-- Student & Class Selectors -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-500">Оқушының аты:</label>
+                            <input type="text" id="reading-student-name" value="Ахметов Арман" class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border-0 p-2 rounded-xl text-xs font-semibold text-slate-800 dark:text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-500">Сынып & Мәтін:</label>
+                            <select id="reading-text-select" onchange="window.loadSelectedReadingText()" class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border-0 p-2 rounded-xl text-xs font-semibold text-slate-800 dark:text-white outline-none">
+                                <option value="grade1">1-сынып: Бала мен құс</option>
+                                <option value="grade2" selected>2-сынып: Алтын күз</option>
+                                <option value="grade3">3-сынып: Достық пен бірлік</option>
+                                <option value="grade4">4-сынып: Отанды сүю</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Stopwatch & Mic Status Display -->
+                    <div class="bg-slate-900 text-white p-4 rounded-2xl text-center space-y-2 shadow-inner relative overflow-hidden">
+                        <div class="flex justify-between items-center text-[10px] text-amber-400 font-bold uppercase tracking-wider">
+                            <span>Таймер: 60 секунд</span>
+                            <span id="mic-status-badge" class="bg-slate-800 px-2 py-0.5 rounded-full text-slate-400">Микрофон: Өшірулі</span>
+                        </div>
+                        <div class="text-4xl font-extrabold tracking-wider font-mono text-amber-400" id="reading-timer">01:00</div>
+                        
+                        <div class="flex justify-center space-x-2 pt-1">
+                            <button id="start-reading-btn" type="button" onclick="window.startSpeechReadingTimer(event)" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs px-5 py-2 rounded-xl font-bold transition shadow-lg flex items-center gap-1.5">
+                                <i class="fa-solid fa-microphone"></i> <span>Оқуды бастау</span>
+                            </button>
+                            <button type="button" onclick="window.resetReadingTimer(event)" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-2 rounded-xl font-bold transition">
+                                <i class="fa-solid fa-rotate-right"></i> Қайтару
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Passage Container -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-slate-700 dark:text-slate-300">Оқылатын мәтін (басып белгілеуге болады):</span>
+                            <span class="text-emerald-600 dark:text-emerald-400 font-bold" id="words-read-counter">Оқылған сөздер: 0 / 0</span>
+                        </div>
+                        
+                        <div id="reading-passage-box" class="p-3.5 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-700 leading-relaxed text-sm text-slate-800 dark:text-slate-200 max-h-48 overflow-y-auto font-medium select-none">
+                            <!-- Dynamic word spans -->
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="window.saveReadingSpeed()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-xs transition shadow flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Нәтижені журналға сақтау
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 5: МҰҒАЛІМДЕР ТІЗІМІ -->
+            <section id="tab-teachers" class="hidden space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800 dark:text-white">Мұғалімдер тізімі</h2>
+                        <p class="text-[11px] text-slate-400">Тіркелген және рұқсат күтудегі мұғалімдер</p>
+                    </div>
+                    <span id="teachers-total-badge" class="bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-300 text-xs font-bold px-2.5 py-1 rounded-lg">Барлығы: 0</span>
+                </div>
+
+                <!-- Status Filter Switcher -->
+                <div class="grid grid-cols-3 gap-1 bg-slate-200 dark:bg-slate-800 p-1 rounded-xl text-[10px] font-bold">
+                    <button onclick="window.setTeacherFilter('all')" id="filter-btn-all" class="py-1.5 rounded-lg bg-white dark:bg-slate-700 text-brand-600 dark:text-white shadow transition">Барлығы</button>
+                    <button onclick="window.setTeacherFilter('approved')" id="filter-btn-approved" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 transition flex items-center justify-center gap-1">
+                        <span>✅ Рұқсат етілген</span>
+                    </button>
+                    <button onclick="window.setTeacherFilter('pending')" id="filter-btn-pending" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 transition flex items-center justify-center gap-1">
+                        <span>⏳ Рұқсат күтуде</span>
+                    </button>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+                    <input type="text" id="teacher-search" oninput="window.renderPublicTeachersList()" placeholder="Мұғалім атын немесе пәнді іздеу..." class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-800 dark:text-white outline-none">
+                </div>
+
+                <!-- Dynamic Teachers Container -->
+                <div class="space-y-4" id="teachers-container">
+                    <!-- Dynamic render for Approved and Pending teachers -->
+                </div>
+            </section>
+
+            <!-- TAB 6: SETTINGS & PROFILE -->
+            <section id="tab-settings" class="hidden space-y-4">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-lg" id="profile-avatar">
+                            АБ
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800 dark:text-white" id="profile-name">Арайлым Бектұрсынова</h3>
+                            <p class="text-xs text-slate-500" id="profile-subject">Қазақ тілі мен әдебиеті мұғалімі</p>
+                        </div>
+                    </div>
+                    <button onclick="window.logoutUser()" class="bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 p-2.5 rounded-xl font-bold text-xs flex items-center gap-1 hover:bg-rose-200 transition">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Шығу</span>
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 px-2 py-2 flex justify-around items-center z-30">
+            <button onclick="window.switchTab('home')" id="nav-home" class="flex flex-col items-center text-brand-600 dark:text-brand-400 font-bold">
+                <i class="fa-solid fa-house text-base"></i>
+                <span class="text-[9px] mt-0.5">Басты</span>
+            </button>
+
+            <button onclick="window.switchTab('notebook')" id="nav-notebook" class="flex flex-col items-center text-slate-400 hover:text-brand-500">
+                <i class="fa-solid fa-book-bookmark text-base"></i>
+                <span class="text-[9px] mt-0.5">Дәптер тексеру</span>
+            </button>
+
+            <button onclick="window.switchTab('reading')" id="nav-reading" class="flex flex-col items-center text-slate-400 hover:text-brand-500">
+                <i class="fa-solid fa-stopwatch text-base"></i>
+                <span class="text-[9px] mt-0.5">Минутқа оқыту</span>
+            </button>
+
+            <button onclick="window.switchTab('teachers')" id="nav-teachers" class="flex flex-col items-center text-slate-400 hover:text-brand-500">
+                <i class="fa-solid fa-users text-base"></i>
+                <span class="text-[9px] mt-0.5">Мұғалімдер</span>
+            </button>
+
+            <button onclick="window.switchTab('settings')" id="nav-settings" class="flex flex-col items-center text-slate-400 hover:text-brand-500">
+                <i class="fa-solid fa-gear text-base"></i>
+                <span class="text-[9px] mt-0.5">Баптау</span>
+            </button>
+        </nav>
+
+        <!-- MODAL: Add New Lesson Modal -->
+        <div id="AddLessonModal" class="hidden absolute inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 max-w-xs w-full shadow-2xl border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white space-y-3">
+                <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-2">
+                    <h3 class="font-bold text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-plus text-brand-500"></i>
+                        <span>Кестеге сабақ қосу</span>
+                    </h3>
+                    <button onclick="window.closeModal('AddLessonModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">Апта күні:</label>
+                        <select id="lesson-day-select" class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border-0 p-2.5 rounded-xl font-medium outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="mon">Дүйсенбі</option>
+                            <option value="tue">Сейсенбі</option>
+                            <option value="wed" selected>Сәрсенбі</option>
+                            <option value="thu">Бейсенбі</option>
+                            <option value="fri">Жұма</option>
+                            <option value="sat">Сенбі</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">Уақыты (Сағат):</label>
+                        <input type="text" id="lesson-time" placeholder="Мысалы: 08:30 немесе 11:40" class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border-0 p-2.5 rounded-xl font-medium outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">Сыныбы мен Пәні:</label>
+                        <input type="text" id="lesson-title" placeholder="Мысалы: 8 'А' - Қазақ тілі" class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border-0 p-2.5 rounded-xl font-medium outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">Кабинет:</label>
+                        <input type="text" id="lesson-room" placeholder="Мысалы: 204-кабинет" class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border-0 p-2.5 rounded-xl font-medium outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                    <button onclick="window.closeModal('AddLessonModal')" class="flex-1 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold py-2.5 rounded-xl text-xs">Бас тарту</button>
+                    <button onclick="window.saveNewLesson()" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-xl text-xs shadow">Сақтау</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: Install / Download Mobile App -->
+        <div id="InstallModal" class="hidden absolute inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 max-w-xs w-full shadow-2xl border border-slate-200 dark:border-slate-700 text-center space-y-3">
+                <div class="w-14 h-14 bg-brand-100 text-brand-600 rounded-2xl flex items-center justify-center mx-auto text-2xl">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <h3 class="font-bold text-base text-slate-800 dark:text-white">Smart_Ustaz-ты жүктеу</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-300">Қосымшаны дербес файл ретінде жүктеп алу немесе телефон экранына орнату:</p>
+
+                <div class="space-y-2">
+                    <button onclick="window.downloadAppFile()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-file-arrow-down"></i>
+                        <span>HTML файлын жүктеу (Сақтау)</span>
+                    </button>
+                </div>
+
+                <div class="text-left bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl text-[11px] space-y-1.5 text-slate-700 dark:text-slate-300">
+                    <p><b>Android (Chrome):</b> Мәзірді (⋮) басып, <i>"Экранға қосу"</i> таңдаңыз.</p>
+                    <p><b>iOS (Safari):</b> <i>"Бөлісу"</i> (↑) басып, <i>"На экран 'Домой'"</i> таңдаңыз.</p>
+                </div>
+
+                <div class="pt-1">
+                    <button onclick="window.closeModal('InstallModal')" class="w-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold py-2 rounded-xl text-xs">Жабу</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AUTHENTICATION OVERLAY -->
+        <div id="auth-overlay" class="absolute inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white space-y-4">
+                
+                <div class="text-center space-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center font-bold text-xl mx-auto shadow-lg shadow-brand-500/30">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <h2 class="font-bold text-lg text-slate-900 dark:text-white">Smart_Ustaz жүйесі</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Мұғалімдерге арналған мобильді платформа</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl text-[11px] font-bold">
+                    <button onclick="window.switchAuthTab('login')" id="tab-btn-login" class="py-1.5 rounded-lg bg-white dark:bg-slate-800 text-brand-600 dark:text-white shadow">Кіру</button>
+                    <button onclick="window.switchAuthTab('register')" id="tab-btn-register" class="py-1.5 rounded-lg text-slate-500 dark:text-slate-300">Тіркелу</button>
+                </div>
+
+                <!-- FORM 1: LOGIN -->
+                <form id="form-login" onsubmit="window.handleTeacherLogin(event)" class="space-y-3 text-xs">
+                    <div>
+                        <label class="font-bold text-slate-500 dark:text-slate-400">Жүйеге кіру рөлін таңдаңыз:</label>
+                        <div class="grid grid-cols-2 gap-2 mt-1">
+                            <button type="button" id="role-btn-teacher" onclick="window.selectLoginRole('teacher')" class="py-2 px-3 rounded-xl border-2 border-brand-500 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 font-bold flex items-center justify-center gap-1.5 transition text-xs">
+                                <i class="fa-solid fa-user-tie"></i> Мұғалім
+                            </button>
+                            <button type="button" id="role-btn-admin" onclick="window.selectLoginRole('admin')" class="py-2 px-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium flex items-center justify-center gap-1.5 transition text-xs">
+                                <i class="fa-solid fa-user-shield"></i> Админ
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="font-bold text-slate-500 dark:text-slate-400">Логин / Е-mail:</label>
+                        <input type="text" id="login-username" placeholder="Логиныңызды енгізіңіз" required class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border-0 p-2.5 rounded-xl font-semibold outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-500 dark:text-slate-400">Құпия сөз (Пароль):</label>
+                        <input type="password" id="login-password" placeholder="••••••••" required class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border-0 p-2.5 rounded-xl font-semibold outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl transition shadow flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span id="login-submit-label">Мұғалім ретінде кіру</span>
+                    </button>
+                    <p id="login-hint-text" class="text-[10px] text-slate-400 text-center">Ескерту: Мұғалімдер өз логині мен құпия сөзін пайдаланады.</p>
+                </form>
+
+                <!-- FORM 2: REGISTRATION -->
+                <form id="form-register" onsubmit="window.handleTeacherRegister(event)" class="hidden space-y-2.5 text-xs">
+                    <div>
+                        <label class="font-bold text-slate-500 dark:text-slate-400">Толық Аты-жөніңіз:</label>
+                        <input type="text" id="reg-fullname" placeholder="Мысалы: Арайлым Бектұрсынова" required class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border-0 p-2 rounded-xl font-semibold outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-500 dark:text-slate-400">Пәніңіз & Сыныбыңыз:</label>
+                        <input type="text" id="reg-subject" placeholder="Мысалы: Қазақ тілі • 8 'А'" required class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border-0 p-2 rounded-xl font-semibold outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-500 dark:text-slate-400">Логин таңдаңыз:</label>
+                        <input type="text" id="reg-username" placeholder="Мысалы: araylim_teacher" required class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border-0 p-2 rounded-xl font-semibold outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-500 dark:text-slate-400">Құпия сөз ойлап табыңыз:</label>
+                        <input type="password" id="reg-password" placeholder="••••••••" required class="w-full mt-1 bg-slate-100 dark:bg-slate-700 border-0 p-2 rounded-xl font-semibold outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition shadow flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Тіркелу</span>
+                    </button>
+                </form>
+
+                <div id="auth-status-msg" class="hidden p-3 rounded-xl text-xs font-semibold text-center"></div>
+
+            </div>
+        </div>
+
+        <!-- Notification Toast -->
+        <div id="toast" class="hidden absolute top-16 left-4 right-4 bg-emerald-600 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg z-50 flex items-center space-x-2 transition-all">
+            <i class="fa-solid fa-circle-check"></i>
+            <span id="toast-message">Сәтті сақталды!</span>
+        </div>
+
+    </div>
+
+    <!-- Firebase SDK Imports & Global Application Controller -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'smart-ustaz-app';
+        let app, db, auth;
+        let dbInitPromise = null;
+
+        // User Accounts Database
+        let registeredTeachers = [
+            { id: 't_1', fullname: 'Арайлым Бектұрсынова', subject: 'Қазақ тілі мен әдебиеті • 8 "А"', username: 'araylim', password: '123', status: 'approved' },
+            { id: 't_2', fullname: 'Қайрат Нұрұлы', subject: 'Математика • 9 "Б"', username: 'kairat', password: '123', status: 'approved' }
+        ];
+
+        let currentUser = null;
+        let selectedLoginRole = 'teacher';
+        let activeTab = 'home';
+        let activeScheduleDay = 'wed';
+        let currentTeacherFilter = 'all';
+
+        // Clean 1-Week Schedule Data Store
+        const scheduleData = {
+            mon: [
+                { time: '08:30 - 09:15', title: '8 "А" - Қазақ тілі', room: '204-кабинет' },
+                { time: '09:25 - 10:10', title: '8 "Ә" - Қазақ әдебиеті', room: '204-кабинет' }
+            ],
+            tue: [
+                { time: '08:30 - 09:15', title: '7 "А" - Қазақ тілі', room: '204-кабинет' },
+                { time: '09:25 - 10:10', title: '8 "А" - Қазақ әдебиеті', room: '204-кабинет' }
+            ],
+            wed: [
+                { time: '08:30 - 09:15', title: '8 "А" - Қазақ тілі', room: '204-кабинет' },
+                { time: '09:25 - 10:10', title: '8 "Ә" - Қазақ әдебиеті', room: '204-кабинет' },
+                { time: '10:25 - 11:10', title: '9 "Ә" - Қазақ тілі', room: '201-кабинет' }
+            ],
+            thu: [
+                { time: '08:30 - 09:15', title: '8 "Ә" - Қазақ тілі', room: '204-кабинет' },
+                { time: '09:25 - 10:10', title: '8 "А" - Қазақ әдебиеті', room: '204-кабинет' }
+            ],
+            fri: [
+                { time: '08:30 - 09:15', title: '8 "А" - Қазақ тілі', room: '204-кабинет' },
+                { time: '09:25 - 10:10', title: '7 "А" - Қазақ әдебиеті', room: '204-кабинет' }
+            ],
+            sat: []
+        };
+
+        // Notebook checking history store
+        let notebookHistory = [
+            {
+                id: 1,
+                date: "14 Тамұз, 09:15",
+                student: "Арман Ахметов (8 'А')",
+                subject: "Қазақ тілі (Диктант)",
+                score: "8/10",
+                correct: "Бас әріптер мен сөйлем құрылымы дұрыс сақталған",
+                wrong: "«себебы» -> «себебі», үтір қойылмаған"
+            }
+        ];
+
+        // Reading Passages Data
+        const readingPassages = {
+            grade1: "Бала жолда келе жатып жаралы құсты көрді. Ол құсты ақырын қолына алып, үйге әкелді. Емдеп, оны ұшырып жіберді. Құс қуанып ән салды.",
+            grade2: "Алтын күз келді. Ағаштардың жапырақтары сары, қызыл түске енді. Қуатты күн сәулесі жерді жылытады. Егіншілер астық жинап, қысқа дайындалуда. Құстар жылы жаққа ұшып барады.",
+            grade3: "Достық пен бірлік — біздің басты байлығымыз. Мектепте біз бір-бірімізге көмектесеміз. Досың сенімді болса, кез келген қиындықты жеңу оңай. Бірлік бар жерде тірлік бар.",
+            grade4: "Отанды сүю — әрбір азаматтың қасиетті парызы. Туған жердің табиғаты, өзен-көлдері мен асқар таулары ғажайып. Білімді ұрпақ Ел болашағын жарық етеді."
+        };
+
+        let readingTimerInterval = null;
+        let readingSecondsLeft = 60;
+
+        window.showToast = function(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            if (!toast || !msgEl) return;
+            msgEl.innerText = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        };
+
+        // App file download helper function
+        window.downloadAppFile = function() {
+            try {
+                const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Smart_Ustaz_App.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                window.showToast("Қосымша файлы сәтті жүктелді!");
+            } catch (err) {
+                console.error("Download error:", err);
+                window.showToast("Жүктеу кезінде қате орын алды");
+            }
+        };
+
+        window.toggleLangDropdown = function() {
+            const dropdown = document.getElementById('lang-dropdown');
+            if (dropdown) dropdown.classList.toggle('hidden');
+        };
+
+        window.setLanguage = function(lang) {
+            const label = document.getElementById('current-lang-label');
+            const checkKk = document.getElementById('check-kk');
+            const checkRu = document.getElementById('check-ru');
+            const checkEn = document.getElementById('check-en');
+
+            if (checkKk) checkKk.classList.add('hidden');
+            if (checkRu) checkRu.classList.add('hidden');
+            if (checkEn) checkEn.classList.add('hidden');
+
+            if (lang === 'kk') {
+                if (label) label.innerText = 'ҚАЗ';
+                if (checkKk) checkKk.classList.remove('hidden');
+            } else if (lang === 'ru') {
+                if (label) label.innerText = 'РУС';
+                if (checkRu) checkRu.classList.remove('hidden');
+            } else if (lang === 'en') {
+                if (label) label.innerText = 'ENG';
+                if (checkEn) checkEn.classList.remove('hidden');
+            }
+
+            const dropdown = document.getElementById('lang-dropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+            window.showToast(`Тіл таңдалды: ${lang.toUpperCase()}`);
+        };
+
+        window.switchTab = function(tabName) {
+            activeTab = tabName;
+            const tabs = ['home', 'notebook', 'reading', 'teachers', 'settings', 'admin'];
+            
+            tabs.forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                if (sec) sec.classList.add('hidden');
+                
+                const navBtn = document.getElementById(`nav-${t}`);
+                if (navBtn) {
+                    navBtn.className = "flex flex-col items-center text-slate-400 hover:text-brand-500";
+                }
+            });
+
+            const currentSec = document.getElementById(`tab-${tabName}`);
+            if (currentSec) currentSec.classList.remove('hidden');
+
+            const currentNav = document.getElementById(`nav-${tabName}`);
+            if (currentNav) {
+                currentNav.className = "flex flex-col items-center text-brand-600 dark:text-brand-400 font-bold";
+            }
+
+            if (tabName === 'teachers') {
+                window.renderPublicTeachersList();
+            }
+        };
+
+        window.switchAuthTab = function(tab) {
+            const btnLogin = document.getElementById('tab-btn-login');
+            const btnReg = document.getElementById('tab-btn-register');
+            const formLogin = document.getElementById('form-login');
+            const formReg = document.getElementById('form-register');
+
+            if (tab === 'login') {
+                btnLogin.className = "py-1.5 rounded-lg bg-white dark:bg-slate-800 text-brand-600 dark:text-white shadow font-bold";
+                btnReg.className = "py-1.5 rounded-lg text-slate-500 dark:text-slate-300";
+                formLogin.classList.remove('hidden');
+                formReg.classList.add('hidden');
+            } else {
+                btnReg.className = "py-1.5 rounded-lg bg-white dark:bg-slate-800 text-brand-600 dark:text-white shadow font-bold";
+                btnLogin.className = "py-1.5 rounded-lg text-slate-500 dark:text-slate-300";
+                formReg.classList.remove('hidden');
+                formLogin.classList.add('hidden');
+            }
+        };
+
+        window.selectLoginRole = function(role) {
+            selectedLoginRole = role;
+            const btnTeacher = document.getElementById('role-btn-teacher');
+            const btnAdmin = document.getElementById('role-btn-admin');
+            const submitLabel = document.getElementById('login-submit-label');
+
+            if (role === 'admin') {
+                btnAdmin.className = "py-2 px-3 rounded-xl border-2 border-brand-500 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 font-bold flex items-center justify-center gap-1.5 transition text-xs";
+                btnTeacher.className = "py-2 px-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium flex items-center justify-center gap-1.5 transition text-xs";
+                if (submitLabel) submitLabel.innerText = "Администратор ретінде кіру";
+            } else {
+                btnTeacher.className = "py-2 px-3 rounded-xl border-2 border-brand-500 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 font-bold flex items-center justify-center gap-1.5 transition text-xs";
+                btnAdmin.className = "py-2 px-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium flex items-center justify-center gap-1.5 transition text-xs";
+                if (submitLabel) submitLabel.innerText = "Мұғалім ретінде кіру";
+            }
+        };
+
+        window.showAuthStatus = function(msg, isError = false) {
+            const el = document.getElementById('auth-status-msg');
+            if (!el) return;
+            el.innerText = msg;
+            el.className = isError 
+                ? "p-3 rounded-xl text-xs font-semibold text-center bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
+                : "p-3 rounded-xl text-xs font-semibold text-center bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300";
+            el.classList.remove('hidden');
+        };
+
+        window.handleNotebookImageUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('notebook-preview-img');
+                const idleState = document.getElementById('upload-idle-state');
+                const previewContainer = document.getElementById('upload-preview-container');
+
+                if (img) img.src = e.target.result;
+                if (idleState) idleState.classList.add('hidden');
+                if (previewContainer) previewContainer.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.startNotebookAIScan = function() {
+            const studentInput = document.getElementById('notebook-student-name');
+            const studentName = studentInput && studentInput.value.trim() ? studentInput.value.trim() : "Арман Ахметов (8 'А')";
+            const scanLoading = document.getElementById('scan-loading');
+            const scanResult = document.getElementById('scan-result');
+
+            if (scanLoading) scanLoading.classList.remove('hidden');
+            if (scanResult) scanResult.classList.add('hidden');
+
+            setTimeout(() => {
+                if (scanLoading) scanLoading.classList.add('hidden');
+                if (scanResult) scanResult.classList.remove('hidden');
+
+                const resName = document.getElementById('res-student-name');
+                if (resName) resName.innerText = studentName;
+                window.showToast("ИИ сканнерлеу аяқталды!");
+            }, 1800);
+        };
+
+        window.saveNotebookCheckHistory = function() {
+            const studentInput = document.getElementById('notebook-student-name');
+            const studentName = studentInput && studentInput.value.trim() ? studentInput.value.trim() : "Арман Ахметов (8 'А')";
+            const subjectSelect = document.getElementById('notebook-subject-select');
+            const subjName = subjectSelect ? subjectSelect.options[subjectSelect.selectedIndex].text : "Қазақ тілі";
+
+            const newHistoryItem = {
+                id: Date.now(),
+                date: "Бүгін, " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                student: studentName,
+                subject: subjName,
+                score: "8/10",
+                correct: "Бас әріптер мен сөйлем құрылымы дұрыс",
+                wrong: "Орфографиялық ережелер бойынша 2 қате белгіленді"
+            };
+
+            notebookHistory.unshift(newHistoryItem);
+            window.renderNotebookHistory();
+            window.showToast("Жұмыс тарихқа сақталды!");
+        };
+
+        window.renderNotebookHistory = function() {
+            const container = document.getElementById('notebook-history-container');
+            const badge = document.getElementById('history-badge');
+            if (!container) return;
+
+            if (badge) badge.innerText = `${notebookHistory.length} жұмыс`;
+
+            if (notebookHistory.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Әлі тексерілген жұмыстар жоқ</p>`;
+                return;
+            }
+
+            container.innerHTML = notebookHistory.map(item => `
+                <div class="p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600 text-xs space-y-1">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-800 dark:text-white">${item.student}</span>
+                        <span class="text-[10px] bg-purple-100 text-purple-700 font-bold px-2 py-0.5 rounded-md">${item.score}</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400">${item.subject} • ${item.date}</p>
+                </div>
+            `).join('');
+        };
+
+        window.loadSelectedReadingText = function() {
+            const select = document.getElementById('reading-text-select');
+            const key = select ? select.value : 'grade2';
+            const passage = readingPassages[key] || readingPassages.grade2;
+            const container = document.getElementById('reading-passage-box');
+            
+            if (!container) return;
+
+            const words = passage.split(' ');
+            container.innerHTML = words.map((w, idx) => `<span class="reading-word bg-slate-200/70 dark:bg-slate-800 text-slate-800 dark:text-slate-200" onclick="window.toggleWordRead(${idx})" id="rword-${idx}">${w}</span>`).join(' ');
+            
+            window.updateReadWordCounter();
+        };
+
+        window.toggleWordRead = function(idx) {
+            const el = document.getElementById(`rword-${idx}`);
+            if (el) el.classList.toggle('read-ok');
+            window.updateReadWordCounter();
+        };
+
+        window.updateReadWordCounter = function() {
+            const total = document.querySelectorAll('.reading-word').length;
+            const read = document.querySelectorAll('.reading-word.read-ok').length;
+            const counter = document.getElementById('words-read-counter');
+            if (counter) counter.innerText = `Оқылған сөздер: ${read} / ${total}`;
+        };
+
+        let recognitionInstance = null;
+
+        window.startSpeechReadingTimer = function(e) {
+            if (e) e.preventDefault();
+            const timerEl = document.getElementById('reading-timer');
+            const micBadge = document.getElementById('mic-status-badge');
+
+            if (readingTimerInterval) clearInterval(readingTimerInterval);
+
+            // Reset previous highlights
+            document.querySelectorAll('.reading-word').forEach(el => el.classList.remove('read-ok'));
+            window.updateReadWordCounter();
+
+            readingSecondsLeft = 60;
+            if (micBadge) {
+                micBadge.innerText = "Микрофон: Тыңдауда (Сөйлеңіз...)";
+                micBadge.className = "bg-emerald-800 px-2 py-0.5 rounded-full text-emerald-300 font-bold animate-pulse";
+            }
+
+            // Start Web Speech API Recognition if supported
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                try {
+                    if (recognitionInstance) {
+                        recognitionInstance.abort();
+                    }
+                    recognitionInstance = new SpeechRecognition();
+                    recognitionInstance.lang = 'kk-KZ'; // Kazakh language
+                    recognitionInstance.interimResults = true;
+                    recognitionInstance.continuous = true;
+
+                    let matchedWordIndex = 0;
+                    const wordSpans = document.querySelectorAll('.reading-word');
+
+                    recognitionInstance.onresult = function(event) {
+                        let transcript = '';
+                        for (let i = event.resultIndex; i < event.results.length; ++i) {
+                            transcript += event.results[i][0].transcript;
+                        }
+
+                        const spokenWords = transcript.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"']/g,"").split(/\s+/);
+                        
+                        // Check against the passage words
+                        wordSpans.forEach((span, idx) => {
+                            const cleanWord = span.innerText.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"']/g,"");
+                            if (spokenWords.includes(cleanWord) && idx >= matchedWordIndex) {
+                                span.classList.add('read-ok');
+                                matchedWordIndex = idx + 1;
+                            }
+                        });
+                        window.updateReadWordCounter();
+                    };
+
+                    recognitionInstance.onerror = function(err) {
+                        console.warn("Speech recognition error:", err);
+                    };
+
+                    recognitionInstance.onend = function() {
+                        if (readingSecondsLeft > 0 && recognitionInstance) {
+                            try { recognitionInstance.start(); } catch(e){}
+                        }
+                    };
+
+                    recognitionInstance.start();
+                } catch (err) {
+                    console.warn("Speech recognition not started:", err);
+                }
+            } else {
+                window.showToast("Бұл браузер дыбыс тануды қолдамайды. Сөзді өзіңіз басып белгілеңіз.");
+            }
+
+            readingTimerInterval = setInterval(() => {
+                readingSecondsLeft--;
+                if (timerEl) {
+                    const secs = String(readingSecondsLeft).padStart(2, '0');
+                    timerEl.innerText = `00:${secs}`;
+                }
+
+                if (readingSecondsLeft <= 0) {
+                    clearInterval(readingTimerInterval);
+                    if (recognitionInstance) {
+                        try { recognitionInstance.stop(); } catch(e){}
+                    }
+                    if (micBadge) {
+                        micBadge.innerText = "Микрофон: Аяқталды";
+                        micBadge.className = "bg-slate-800 px-2 py-0.5 rounded-full text-slate-400";
+                    }
+                    window.showToast("Уақыт аяқталды! Нәтиже тіркелді.");
+                }
+            }, 1000);
+        };
+
+        window.resetReadingTimer = function(e) {
+            if (e) e.preventDefault();
+            if (readingTimerInterval) clearInterval(readingTimerInterval);
+            if (recognitionInstance) {
+                try { recognitionInstance.stop(); } catch(e){}
+            }
+            readingSecondsLeft = 60;
+            const timerEl = document.getElementById('reading-timer');
+            const micBadge = document.getElementById('mic-status-badge');
+            
+            if (timerEl) timerEl.innerText = "01:00";
+            if (micBadge) {
+                micBadge.innerText = "Микрофон: Өшірулі";
+                micBadge.className = "bg-slate-800 px-2 py-0.5 rounded-full text-slate-400";
+            }
+
+            document.querySelectorAll('.reading-word').forEach(el => el.classList.remove('read-ok'));
+            window.updateReadWordCounter();
+        };
+
+        window.saveReadingSpeed = function() {
+            const studentInput = document.getElementById('reading-student-name');
+            const student = studentInput ? studentInput.value : "Ахметов Арман";
+            const readCount = document.querySelectorAll('.reading-word.read-ok').length;
+            
+            window.showToast(`${student}: ${readCount} сөз/мин сақталды!`);
+        };
+
+        window.switchScheduleDay = function(day) {
+            activeScheduleDay = day;
+            const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+            days.forEach(d => {
+                const btn = document.getElementById(`day-${d}`);
+                if (btn) {
+                    if (d === day) {
+                        btn.className = "flex-1 py-1.5 px-1 text-center rounded-xl text-[10px] font-bold transition bg-brand-600 text-white shadow";
+                    } else {
+                        btn.className = "flex-1 py-1.5 px-1 text-center rounded-xl text-[10px] font-bold transition bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300";
+                    }
+                }
+            });
+
+            window.renderDailySchedule();
+        };
+
+        window.renderDailySchedule = function() {
+            const container = document.getElementById('schedule-list-container');
+            if (!container) return;
+
+            const list = scheduleData[activeScheduleDay] || [];
+
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Бұл күнге сабақ жоспарланбаған</p>`;
+                return;
+            }
+
+            container.innerHTML = list.map((item, index) => `
+                <div class="p-3 bg-slate-50 dark:bg-slate-700/40 rounded-xl border border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                    <div>
+                        <span class="font-bold text-slate-800 dark:text-white block">${item.title}</span>
+                        <span class="text-[10px] text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${item.time}</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300 text-[10px] font-bold px-2 py-1 rounded-lg">
+                            ${item.room}
+                        </span>
+                        <button onclick="window.deleteScheduleLesson('${activeScheduleDay}', ${index})" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 transition" title="Сабақты өшіру">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.deleteScheduleLesson = function(day, index) {
+            if (scheduleData[day]) {
+                scheduleData[day].splice(index, 1);
+                window.renderDailySchedule();
+                window.showToast("Сабақ кестеден сәтті өшірілді!");
+            }
+        };
+
+        window.openAddLessonModal = function() {
+            const modal = document.getElementById('AddLessonModal');
+            if (modal) modal.classList.remove('hidden');
+        };
+
+        window.closeModal = function(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+        };
+
+        window.saveNewLesson = function() {
+            const daySelect = document.getElementById('lesson-day-select');
+            const day = daySelect ? daySelect.value : 'wed';
+            const time = document.getElementById('lesson-time').value.trim() || '11:20 - 12:05';
+            const title = document.getElementById('lesson-title').value.trim() || '8 "А" - Таңдамалы пән';
+            const room = document.getElementById('lesson-room').value.trim() || '204-кабинет';
+
+            if (!scheduleData[day]) scheduleData[day] = [];
+            scheduleData[day].push({ time, title, room });
+
+            window.switchScheduleDay(day);
+            window.closeModal('AddLessonModal');
+            window.showToast("Сабақ кестесіне сәтті қосылды!");
+        };
+
+        window.openInstallModal = function() {
+            const modal = document.getElementById('InstallModal');
+            if (modal) modal.classList.remove('hidden');
+        };
+
+        window.setTeacherFilter = function(filter) {
+            currentTeacherFilter = filter;
+            ['all', 'approved', 'pending'].forEach(f => {
+                const btn = document.getElementById(`filter-btn-${f}`);
+                if (btn) {
+                    if (f === filter) {
+                        btn.className = "py-1.5 rounded-lg bg-white dark:bg-slate-700 text-brand-600 dark:text-white shadow font-bold transition flex items-center justify-center gap-1";
+                    } else {
+                        btn.className = "py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1";
+                    }
+                }
+            });
+            window.renderPublicTeachersList();
+        };
+
+        window.renderPublicTeachersList = function() {
+            const container = document.getElementById('teachers-container');
+            const totalBadge = document.getElementById('teachers-total-badge');
+            const searchInput = document.getElementById('teacher-search');
+            const searchQuery = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            if (!container) return;
+
+            if (totalBadge) {
+                totalBadge.innerText = `Барлығы: ${registeredTeachers.length}`;
+            }
+
+            let filtered = registeredTeachers.filter(t => {
+                const matchesQuery = t.fullname.toLowerCase().includes(searchQuery) || t.subject.toLowerCase().includes(searchQuery);
+                if (!matchesQuery) return false;
+
+                if (currentTeacherFilter === 'approved') return t.status === 'approved';
+                if (currentTeacherFilter === 'pending') return t.status === 'pending';
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="p-6 text-center text-slate-400 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
+                        <i class="fa-solid fa-user-slash text-2xl text-slate-300 dark:text-slate-600"></i>
+                        <p class="text-xs font-semibold">Сұраныс бойынша мұғалімдер табылмады</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const approvedList = filtered.filter(t => t.status === 'approved');
+            const pendingList = filtered.filter(t => t.status === 'pending');
+
+            let html = '';
+
+            if ((currentTeacherFilter === 'all' || currentTeacherFilter === 'approved') && approvedList.length > 0) {
+                html += `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700 pb-1.5">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                                Тіркелген (Белсенді) мұғалімдер
+                            </span>
+                            <span class="bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 text-[10px] px-2 py-0.5 rounded-full font-bold">${approvedList.length} мұғалім</span>
+                        </div>
+                        <div class="space-y-2">
+                            ${approvedList.map(t => window.buildTeacherCardHtml(t)).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if ((currentTeacherFilter === 'all' || currentTeacherFilter === 'pending') && pendingList.length > 0) {
+                html += `
+                    <div class="space-y-2 pt-2">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700 pb-1.5">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-clock-rotate-left text-amber-500"></i>
+                                Рұқсат етуді күтіп тұрғандар
+                            </span>
+                            <span class="bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 text-[10px] px-2 py-0.5 rounded-full font-bold">${pendingList.length} өтінім</span>
+                        </div>
+                        <div class="space-y-2">
+                            ${pendingList.map(t => window.buildTeacherCardHtml(t)).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        };
+
+        window.buildTeacherCardHtml = function(teacher) {
+            const initials = teacher.fullname.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+            const isApproved = teacher.status === 'approved';
+
+            return `
+                <div class="teacher-card bg-white dark:bg-slate-800 p-3 rounded-2xl border ${isApproved ? 'border-slate-200 dark:border-slate-700' : 'border-amber-200 dark:border-amber-900/60'} shadow-sm flex items-center justify-between">
+                    <div class="flex items-center space-x-3 min-w-0 flex-1">
+                        <div class="w-10 h-10 rounded-full ${isApproved ? 'bg-brand-600' : 'bg-amber-500'} text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                            ${initials}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="text-xs font-bold text-slate-800 dark:text-white truncate">${teacher.fullname}</h4>
+                            <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${teacher.subject}</p>
+                            <div class="flex items-center gap-1.5 mt-1">
+                                ${isApproved 
+                                    ? `<span class="inline-block text-[9px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-semibold px-2 py-0.5 rounded-md">
+                                        <i class="fa-solid fa-circle-check text-[8px] mr-1"></i>Рұқсат етілген
+                                       </span>`
+                                    : `<span class="inline-block text-[9px] bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-semibold px-2 py-0.5 rounded-md">
+                                        <i class="fa-solid fa-hourglass-half text-[8px] mr-1"></i>Админ растауын күтуде
+                                       </span>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="window.showToast('WhatsApp арқылы байланысу: ${teacher.fullname}')" class="bg-emerald-500 hover:bg-emerald-600 text-white w-8 h-8 rounded-xl flex items-center justify-center transition flex-shrink-0 ml-2" title="WhatsApp арқылы жазу">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                    </button>
+                </div>
+            `;
+        };
+
+        window.handleTeacherRegister = async function(e) {
+            e.preventDefault();
+            const fullname = document.getElementById('reg-fullname').value.trim();
+            const subject = document.getElementById('reg-subject').value.trim();
+            const username = document.getElementById('reg-username').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+
+            if (registeredTeachers.some(t => t.username === username)) {
+                window.showAuthStatus("Бұл логин бос емес! Басқа логин енгізіңіз.", true);
+                return;
+            }
+
+            const teacherId = 'teacher_' + Date.now();
+            const newTeacher = {
+                id: teacherId,
+                fullname: fullname,
+                subject: subject,
+                username: username,
+                password: password,
+                status: 'pending',
+                registeredAt: "Жаңа тіркелді"
+            };
+
+            if (dbInitPromise) {
+                await dbInitPromise;
+            }
+
+            registeredTeachers.push(newTeacher);
+
+            if (db && auth) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'teachers', String(teacherId)), newTeacher);
+                    window.showAuthStatus("Тіркелу сәтті өтті және дерекқорға сақталды!");
+                } catch (err) {
+                    console.error("Firestore sync error:", err);
+                    window.showAuthStatus("Тіркелді, бірақ бұлтқа сақтауда қате орын алды.", true);
+                }
+            } else {
+                window.showAuthStatus("Тіркелу сәтті өтті!");
+            }
+
+            document.getElementById('form-register').reset();
+            window.renderPublicTeachersList();
+            window.renderAdminTeachersList();
+
+            setTimeout(() => {
+                window.switchAuthTab('login');
+                window.selectLoginRole('teacher');
+                document.getElementById('login-username').value = username;
+            }, 1200);
+        };
+
+        window.handleTeacherLogin = function(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            if (selectedLoginRole === 'admin') {
+                if (username === 'admin' && password === 'admin123') {
+                    currentUser = {
+                        id: 0,
+                        fullname: "Администратор",
+                        subject: "Жүйе бақылаушысы",
+                        username: "admin",
+                        role: "admin"
+                    };
+                    window.applyUserSession();
+                    document.getElementById('auth-overlay').classList.add('hidden');
+                    window.renderAdminTeachersList();
+                    window.showToast("Администратор жүйесіне қош келдіңіз!");
+                } else {
+                    window.showAuthStatus("Админ логины немесе паролі қате!", true);
+                }
+                return;
+            }
+
+            const teacher = registeredTeachers.find(t => t.username === username && t.password === password);
+
+            if (!teacher) {
+                window.showAuthStatus("Логин немесе құпия сөз қате!", true);
+                return;
+            }
+
+            currentUser = { ...teacher, role: 'teacher' };
+            window.applyUserSession();
+            document.getElementById('auth-overlay').classList.add('hidden');
+            window.showToast(`Қош келдіңіз, ${teacher.fullname}!`);
+        };
+
+        window.renderAdminTeachersList = function() {
+            const container = document.getElementById('admin-teachers-list');
+            const countBadge = document.getElementById('pending-count-badge');
+            if (!container) return;
+
+            if (countBadge) countBadge.innerText = `${registeredTeachers.length} мұғалім`;
+
+            if (registeredTeachers.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Тіркелген мұғалімдер жоқ</p>`;
+                return;
+            }
+
+            container.innerHTML = registeredTeachers.map(t => `
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 flex items-center justify-between text-xs">
+                    <div>
+                        <h4 class="font-bold text-slate-800 dark:text-white">${t.fullname}</h4>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400">${t.subject} • Логин: <span class="font-mono text-brand-500">${t.username}</span></p>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.status === 'approved' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-800'}">
+                            ${t.status === 'approved' ? 'Белсенді' : 'Күтілуде'}
+                        </span>
+                        <button onclick="window.toggleTeacherStatus('${t.id}')" class="px-2 py-1 bg-slate-200 dark:bg-slate-600 hover:bg-slate-300 text-slate-700 dark:text-slate-200 text-[10px] font-bold rounded-lg transition">
+                            ${t.status === 'approved' ? 'Бұғаттау' : 'Рұқсат ету'}
+                        </button>
+                        <button onclick="window.deleteTeacher('${t.id}')" class="px-2 py-1 bg-rose-500/20 hover:bg-rose-500/30 text-rose-600 dark:text-rose-400 text-[10px] font-bold rounded-lg transition" title="Өшіру">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.deleteTeacher = async function(teacherId) {
+            registeredTeachers = registeredTeachers.filter(t => String(t.id) !== String(teacherId));
+
+            if (db && auth && auth.currentUser) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'teachers', String(teacherId)));
+                } catch (e) {
+                    console.error("Firestore delete error:", e);
+                }
+            }
+
+            window.renderAdminTeachersList();
+            window.renderPublicTeachersList();
+            window.showToast("Мұғалім тізімнен өшірілді");
+        };
+
+        window.toggleTeacherStatus = async function(teacherId) {
+            const teacher = registeredTeachers.find(t => String(t.id) === String(teacherId));
+            if (!teacher) return;
+
+            const newStatus = teacher.status === 'approved' ? 'pending' : 'approved';
+            teacher.status = newStatus;
+
+            if (db && auth && auth.currentUser) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'teachers', String(teacherId)), {
+                        status: newStatus
+                    });
+                } catch (e) {
+                    console.error("Firestore status update error:", e);
+                }
+            }
+
+            window.renderAdminTeachersList();
+            window.renderPublicTeachersList();
+            window.showToast("Мұғалімнің статусы жаңартылды");
+        };
+
+        window.applyUserSession = function() {
+            if (!currentUser) return;
+
+            const logoutBtn = document.getElementById('logout-btn');
+            const nameEl = document.getElementById('header-user-name');
+            const roleEl = document.getElementById('header-user-role');
+            const avatarEl = document.getElementById('header-avatar');
+            const profileName = document.getElementById('profile-name');
+            const profileSub = document.getElementById('profile-subject');
+            const profileAv = document.getElementById('profile-avatar');
+            const tabAdmin = document.getElementById('tab-admin');
+
+            if (logoutBtn) logoutBtn.classList.remove('hidden');
+            if (nameEl) nameEl.innerText = currentUser.fullname;
+            if (roleEl) roleEl.innerText = currentUser.subject;
+            
+            if (currentUser.role === 'admin') {
+                if (avatarEl) {
+                    avatarEl.innerHTML = '<i class="fa-solid fa-user-shield text-amber-300"></i>';
+                    avatarEl.className = "w-9 h-9 rounded-xl bg-amber-500/30 border border-amber-400 flex items-center justify-center text-sm";
+                }
+                if (tabAdmin) tabAdmin.classList.remove('hidden');
+            } else {
+                const initials = currentUser.fullname.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+                if (avatarEl) {
+                    avatarEl.innerHTML = initials;
+                    avatarEl.className = "w-9 h-9 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center font-bold text-sm text-white";
+                }
+                if (tabAdmin) tabAdmin.classList.add('hidden');
+            }
+            
+            if (profileName) profileName.innerText = currentUser.fullname;
+            if (profileSub) profileSub.innerText = currentUser.subject;
+            if (profileAv) profileAv.innerText = currentUser.role === 'admin' ? "АД" : currentUser.fullname.slice(0, 2).toUpperCase();
+        };
+
+        window.logoutUser = function() {
+            currentUser = null;
+            document.getElementById('logout-btn').classList.add('hidden');
+            const tabAdmin = document.getElementById('tab-admin');
+            if (tabAdmin) tabAdmin.classList.add('hidden');
+            document.getElementById('auth-overlay').classList.remove('hidden');
+            window.switchAuthTab('login');
+            window.showToast("Жүйеден шықтыңыз");
+        };
+
+        async function initPersistentDatabase() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    if (auth.currentUser) {
+                        const teachersRef = collection(db, 'artifacts', appId, 'public', 'data', 'teachers');
+                        onSnapshot(teachersRef, (snapshot) => {
+                            const cloudTeachers = [];
+                            snapshot.forEach((docSnap) => {
+                                cloudTeachers.push({ id: docSnap.id, ...docSnap.data() });
+                            });
+
+                            if (cloudTeachers.length > 0) {
+                                registeredTeachers = cloudTeachers;
+                            }
+                            window.renderAdminTeachersList();
+                            window.renderPublicTeachersList();
+                        }, (err) => {
+                            console.error("Firestore sync error:", err);
+                        });
+                    }
+                }
+            } catch (e) {
+                console.warn("Database persistent mode fallback:", e);
+            }
+        }
+
+        // App Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            dbInitPromise = initPersistentDatabase();
+            window.renderNotebookHistory();
+            window.renderDailySchedule();
+            window.loadSelectedReadingText();
+            window.renderPublicTeachersList();
+        });
+
+        // Live Clock
+        setInterval(() => {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            const timeEl = document.getElementById('current-time');
+            if (timeEl) timeEl.innerText = `${hours}:${mins}`;
+        }, 1000);
+    </script>
+</body>
+</html>
